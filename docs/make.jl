@@ -27,6 +27,7 @@ makedocs(;
             "pdq_hash.md",
             "wavelet_hash.md",
             "marr_hildreth_hash.md",
+            "radial_variance_hash.md",
         ],
     ],
 )
