@@ -5,7 +5,9 @@ Difference hashing is based on four steps:
 - (1) Reduce size shrinking the image to 9x8 so that there are 72 total pixels. Since we ignore size and aspect ratio, the hash should match any similar picture regardless of how it is stretched.
 - (2) Convert the image to grayscale.
 - (3) Compute the difference between adjacent pixels, creating the relative gradient direction. When shrinked to 9x8, the 9 pixels per row create 8 differences between adjacent pixels. 
-- (4) Assign each bits depending on whether the left pixel is brighter than the right pixel. 
+- (4) Assign each bit depending on whether a pixel is brighter than its neighbour. The result is an `8x8` matrix, i.e. a 64 bit hash.
+
+By default (`orientation=:horizontal`) adjacent rows are compared; use `orientation=:vertical` to compare adjacent columns instead.
 
 
 
@@ -64,3 +66,9 @@ img = testimage("fabio_color_256.png");
 benchmark = @benchmark difference_hash($img, 8)
 benchmark
 ```
+
+
+#### References
+
+- Krawetz, N. (2013). *Kind of Like That*. The Hacker Factor Blog. https://www.hackerfactor.com/blog/index.php?/archives/529-Kind-of-Like-That.html
+- Buchner, J. *imagehash* (Python). https://github.com/JohannesBuchner/imagehash
