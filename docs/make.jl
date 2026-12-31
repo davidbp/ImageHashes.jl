@@ -26,6 +26,7 @@ makedocs(;
             "color_hash.md",
             "pdq_hash.md",
             "wavelet_hash.md",
+            "marr_hildreth_hash.md",
         ],
     ],
 )

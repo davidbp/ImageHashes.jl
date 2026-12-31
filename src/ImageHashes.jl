@@ -13,6 +13,7 @@ include("hashing/block_hash.jl")
 include("hashing/color.jl")
 include("hashing/pdq.jl")
 include("hashing/wavelet.jl")
+include("hashing/marr_hildreth.jl")
 
 export average_hash
 export average_mathash
@@ -36,6 +37,8 @@ export pdq_mathash_to_hex
 export pdq_hex_to_mathash
 export wavelet_hash
 export wavelet_mathash
+export marr_hildreth_hash
+export marr_hildreth_mathash
 export hamming_bitwise
 export reinterpret_bits_as_int
 

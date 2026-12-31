@@ -1,8 +1,8 @@
 # PDQ Hash
 
-PDQ ("Perceptual hashing with DCT and Quality") is the 256-bit image hash published by
-Meta (Facebook) and used across the industry to share hashes of harmful content
-(ThreatExchange, StopNCII, GIFCT). It is an evolution of the perceptual hash (pHash)
+PDQ is the 256-bit image hash open-sourced by Meta (Facebook) in 2019. It is used
+across the industry to share hashes of harmful content (ThreatExchange, StopNCII,
+GIFCT). It is an evolution of the perceptual hash (pHash)
 with a better downsampling filter, a fixed 256-bit size and a quality score.
 This implementation is bit-exact with the official reference implementation.
 

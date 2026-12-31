@@ -135,6 +135,28 @@ end
     @test d_blur < d_other / 3
 end
 
+@testset "Test Marr-Hildreth hash" begin
+    img = testimage("fabio_color_512.png")
+    other = testimage("mandrill")
+
+    k = parent(ImageHashes._marr_hildreth_kernel())
+    @test size(k) == (17, 17)
+    @test k == permutedims(k) && k == reverse(k)   # symmetric
+    @test argmax(k) == CartesianIndex(9, 9)        # peak at the center
+
+    m = marr_hildreth_mathash(img)
+    @test size(m) == (24, 24)
+    @test eltype(m) == Bool
+    h = marr_hildreth_hash(img)
+    @test h isa BigInt
+    @test h == ImageHashes.reinterpret_bits_as_int(vec(m))
+    @test marr_hildreth_hash(img) == h
+
+    @test hamming_bitwise(h, marr_hildreth_hash(imresize(img, (200, 200)))) < 60
+    @test hamming_bitwise(h, marr_hildreth_hash(imfilter(img, Kernel.gaussian(1)))) < 80
+    @test hamming_bitwise(h, marr_hildreth_hash(other)) > 200
+end
+
 include("test_pdq_wavelet.jl")
 
 end
