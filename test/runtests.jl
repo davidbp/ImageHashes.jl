@@ -1,6 +1,7 @@
 using ImageHashes
 using Test
 using TestImages
+using Images: imresize
 
 @testset "ImageHashes.jl" begin
 
@@ -55,12 +56,41 @@ end
     #import ImageHashes.DifferenceHash.difference_mathash
 
     img_h1 = difference_mathash(img)
-    @test size(img_h1) == (9, 8)
+    @test size(img_h1) == (8, 8)
     @test eltype(img_h1) == Bool
 
     img_h2 = difference_mathash(img, 16)
-    @test size(img_h2) == (17, 16)
+    @test size(img_h2) == (16, 16)
     @test eltype(img_h2) == Bool
+
+    @test size(difference_mathash(img, 8; orientation=:vertical)) == (8, 8)
+
+    # Every bit must be computed from the image (no uninitialized memory).
+    @test difference_hash(img) isa UInt64
+    @test length(Set(difference_hash(img) for _ in 1:200)) == 1
+    @test length(Set(difference_hash(img; orientation=:vertical) for _ in 1:200)) == 1
+end
+
+@testset "Test Perceptual hash" begin
+    img = testimage("fabio_color_512.png");
+
+    m = perceptual_mathash(img)
+    @test size(m) == (8, 8)
+    @test eltype(m) == Bool
+    # Thresholding at the median of the low frequency block gives ~half ones.
+    @test 28 <= count(m) <= 36
+    @test perceptual_hash(img) isa UInt64
+    @test perceptual_hash(img) == ImageHashes.reinterpret_bits_as_int(vec(m))
+
+    m16 = perceptual_mathash(img, 16)
+    @test size(m16) == (16, 16)
+    @test perceptual_hash(img, 16) isa BigInt
+
+    # Robust to small resizes, distinct across different images.
+    small = imresize(img, (300, 300))
+    other = testimage("mandrill")
+    @test hamming_bitwise(perceptual_hash(img), perceptual_hash(small)) <= 6
+    @test hamming_bitwise(perceptual_hash(img), perceptual_hash(other)) > 16
 end
 
 

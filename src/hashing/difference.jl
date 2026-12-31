@@ -3,8 +3,10 @@
 
 Compute the boolean bit matrix for difference hash.
 
-- `orientation = :vertical`: compares columns (resize to `(n_size_side, n_size_side+1)`), result `(n_size_side, n_size_side)`.
-- `orientation = :horizontal`:  compares rows (resize to `(n_size_side+1, n_size_side)`), result `(n_size_side, n_size_side)`.
+- `orientation = :vertical`: compares adjacent columns (resize to `(n_size_side, n_size_side+1)`).
+- `orientation = :horizontal`: compares adjacent rows (resize to `(n_size_side+1, n_size_side)`).
+
+The result is always a `(n_size_side, n_size_side)` `BitMatrix`.
 """
 function _difference_hash_matrix(image, n_size_side::Int; orientation::Symbol = :horizontal)
 
@@ -16,20 +18,17 @@ function _difference_hash_matrix(image, n_size_side::Int; orientation::Symbol = 
         throw(ArgumentError("orientation must be :vertical or :horizontal"))
     end
 
-    n_rows, n_cols = size(img_resized_gray)
-    R = BitMatrix(undef, n_rows, n_cols)
+    # One fewer comparison than pixels along the compared axis, so the bit
+    # matrix is always (n_size_side, n_size_side) and every bit is written.
+    R = BitMatrix(undef, n_size_side, n_size_side)
 
     @inbounds if orientation == :horizontal
-        for i in 1:n_rows-1
-            for j in 1:n_cols
-                R[i, j] = img_resized_gray[i + 1, j] > img_resized_gray[i, j]
-            end
+        for j in 1:n_size_side, i in 1:n_size_side
+            R[i, j] = img_resized_gray[i + 1, j] > img_resized_gray[i, j]
         end
     else
-        for i in 1:n_rows
-            for j in 1:n_cols-1
-                R[i, j] = img_resized_gray[i, j + 1] > img_resized_gray[i, j]
-            end
+        for j in 1:n_size_side, i in 1:n_size_side
+            R[i, j] = img_resized_gray[i, j + 1] > img_resized_gray[i, j]
         end
     end
     return R

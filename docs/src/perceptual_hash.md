@@ -2,10 +2,12 @@
 
 Perceptual hashing is based on four steps:
 
-- (1) Convert the image to grayscale and resize it to `n_size_side_preprocess=32`
-- (2) Compute the DCT of the `32x32` image.
-- (3) Get the top `n_hash=n_size_side*n_size_side` bits of the previous `32x32` array (usually ignoring the first value).
-- (4) Create a hash comparing each value of the previous array with the median.
+- (1) Convert the image to grayscale and resize it to `n_size_side_preprocess × n_size_side_preprocess` (by default `4 * n_size_side`, i.e. `32x32` for the default 64 bit hash).
+- (2) Compute the 2D DCT (type II) of the resized image.
+- (3) Keep the top-left `n_size_side × n_size_side` block of coefficients: these are the lowest spatial frequencies, which capture the coarse structure of the image and are robust to small edits.
+- (4) Compute the median of that block and set a bit to `1` for every coefficient above the median, and `0` otherwise.
+
+Because the threshold is the median of the block itself, roughly half of the bits are `1`.
 
 
 #### Example
@@ -65,3 +67,9 @@ benchmark = @benchmark perceptual_hash($img, 8)
 benchmark
 ```
 
+
+#### References
+
+- Zauner, C. (2010). *Implementation and Benchmarking of Perceptual Image Hash Functions*. Master's thesis, Upper Austria University of Applied Sciences. https://www.phash.org/docs/pubs/thesis_zauner.pdf
+- Krawetz, N. (2011). *Looks Like It*. The Hacker Factor Blog. https://www.hackerfactor.com/blog/index.php?/archives/432-Looks-Like-It.html
+- Buchner, J. *imagehash* (Python). https://github.com/JohannesBuchner/imagehash
