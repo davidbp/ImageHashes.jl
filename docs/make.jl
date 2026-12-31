@@ -24,6 +24,8 @@ makedocs(;
             "perceptual_hash.md",
             "block_hash.md",
             "color_hash.md",
+            "pdq_hash.md",
+            "wavelet_hash.md",
         ],
     ],
 )

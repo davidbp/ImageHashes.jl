@@ -135,4 +135,6 @@ end
     @test d_blur < d_other / 3
 end
 
+include("test_pdq_wavelet.jl")
+
 end
