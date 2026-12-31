@@ -13,7 +13,7 @@ It covers various techniques to simplify the task of finding **exact** and **nea
 The package provides basic benchmarks in `benchmarks/benchmark.jl `. One can run 
 
 ```
-julia --project=. benchmarks/benchmark.jl 
+julia --project=benchmarks benchmarks/benchmark.jl 
 ```
 
 to get 
