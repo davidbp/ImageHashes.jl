@@ -1,7 +1,7 @@
 using ImageHashes
 using Test
 using TestImages
-using Images: imresize
+using Images: imresize, imrotate, imfilter, Kernel, RGB
 
 @testset "ImageHashes.jl" begin
 
@@ -93,5 +93,46 @@ end
     @test hamming_bitwise(perceptual_hash(img), perceptual_hash(other)) > 16
 end
 
+
+@testset "Test Color hash" begin
+    img = testimage("fabio_color_512.png")
+    other = testimage("mandrill")
+
+    m = color_mathash(img)
+    @test size(m) == (14, 3)
+    @test eltype(m) == Bool
+    @test size(color_mathash(img; binbits=5)) == (14, 5)
+    @test color_hash(img) isa UInt64
+    @test color_hash(img; binbits=8) isa UInt128
+
+    # Pure colors land in the expected category.
+    red = fill(RGB(1.0, 0.0, 0.0), 32, 32)
+    labels = ImageHashes._color_hash_categories(red)
+    @test all(==(9), labels)                       # bright, hue bin 0°-60°
+    @test all(==(1), ImageHashes._color_hash_categories(fill(RGB(0.0, 0.0, 0.0), 4, 4)))
+    @test all(==(2), ImageHashes._color_hash_categories(fill(RGB(0.6, 0.6, 0.6), 4, 4)))
+    @test color_mathash(red)[9, :] == trues(3)     # fraction 1 -> saturated to 7
+
+    @test hamming_bitwise(color_hash(img), color_hash(imresize(img, (200, 200)))) <= 2
+    @test hamming_bitwise(color_hash(img), color_hash(other)) > 4
+end
+
+@testset "Test Color moment hash" begin
+    img = testimage("fabio_color_512.png")
+    other = testimage("mandrill")
+
+    m = color_moment_mathash(img)
+    @test size(m) == (7, 6)
+    h = color_moment_hash(img)
+    @test length(h) == 42
+    @test h == vec(m)
+    @test color_moment_distance(h, h) == 0
+
+    d_rot = color_moment_distance(h, color_moment_hash(imrotate(img, π/2)))
+    d_blur = color_moment_distance(h, color_moment_hash(imfilter(img, Kernel.gaussian(2))))
+    d_other = color_moment_distance(h, color_moment_hash(other))
+    @test d_rot < 1e-6
+    @test d_blur < d_other / 3
+end
 
 end

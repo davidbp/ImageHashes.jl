@@ -22,7 +22,8 @@ makedocs(;
             "average_hash.md",
             "difference_hash.md",
             "perceptual_hash.md",
-            "block_hash.md"
+            "block_hash.md",
+            "color_hash.md",
         ],
     ],
 )
