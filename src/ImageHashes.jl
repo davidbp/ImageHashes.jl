@@ -11,6 +11,8 @@ include("hashing/difference.jl")
 include("hashing/perceptual.jl")
 include("hashing/block_hash.jl")
 include("hashing/color.jl")
+include("hashing/pdq.jl")
+include("hashing/wavelet.jl")
 
 export average_hash
 export average_mathash
@@ -25,6 +27,15 @@ export color_mathash
 export color_moment_hash
 export color_moment_mathash
 export color_moment_distance
+export pdq_hash
+export pdq_mathash
+export pdq_hex
+export pdq_hash_and_quality
+export pdq_dihedral_hashes
+export pdq_mathash_to_hex
+export pdq_hex_to_mathash
+export wavelet_hash
+export wavelet_mathash
 export hamming_bitwise
 export reinterpret_bits_as_int
 
