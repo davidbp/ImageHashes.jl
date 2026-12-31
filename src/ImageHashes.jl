@@ -15,6 +15,7 @@ include("hashing/pdq.jl")
 include("hashing/wavelet.jl")
 include("hashing/marr_hildreth.jl")
 include("hashing/radial_variance.jl")
+include("hashing/crop_resistant.jl")
 
 export average_hash
 export average_mathash
@@ -42,6 +43,12 @@ export marr_hildreth_hash
 export marr_hildreth_mathash
 export radial_variance_hash
 export radial_variance_mathash
+export CropResistantHash
+export crop_resistant_hash
+export crop_resistant_mathash
+export crop_resistant_segments
+export crop_resistant_distance
+export crop_resistant_matches
 export hamming_bitwise
 export reinterpret_bits_as_int
 

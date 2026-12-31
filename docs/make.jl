@@ -28,6 +28,7 @@ makedocs(;
             "wavelet_hash.md",
             "marr_hildreth_hash.md",
             "radial_variance_hash.md",
+            "crop_resistant_hash.md",
         ],
     ],
 )

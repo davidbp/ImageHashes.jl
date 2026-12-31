@@ -184,6 +184,43 @@ end
     @test hamming_bitwise(h, radial_variance_hash(other)) > 12
 end
 
+@testset "Test Crop resistant hash" begin
+    img = testimage("fabio_color_512.png")
+    other = testimage("mandrill")
+
+    labels, boxes = crop_resistant_segments(img)
+    @test size(labels) == (300, 300)
+    @test maximum(labels) == length(boxes)
+    sizes = [count(==(k), labels) for k in 1:length(boxes)]
+    @test issorted(sizes; rev=true)
+    @test all(>(500), sizes)
+
+    h = crop_resistant_hash(img)
+    @test h isa CropResistantHash{UInt64}
+    @test length(h) == length(boxes)
+    @test h.n_bits == 64
+    @test all(b -> 1 <= b[1] <= b[2] <= 512 && 1 <= b[3] <= b[4] <= 512, h.bounding_boxes)
+    @test length(crop_resistant_mathash(img)) == length(h)
+    @test length(crop_resistant_hash(img; limit_segments=2)) == 2
+
+    # Exact copy matches every segment with distance 0.
+    @test crop_resistant_distance(h, h) == (length(h), 0)
+    # A crop keeps matching, a different image does not.
+    cropped = crop_resistant_hash(img[:, 200:end])
+    @test crop_resistant_matches(cropped, h)
+    @test !crop_resistant_matches(crop_resistant_hash(other), h)
+
+    # A flat image has no segments: the whole image is used.
+    flat = crop_resistant_hash(fill(RGB(0.5, 0.5, 0.5), 64, 64))
+    @test length(flat) == 1
+    @test flat.bounding_boxes == [(1, 64, 1, 64)]
+
+    # Any hash function can be used.
+    h16 = crop_resistant_hash(img; hash_func=x -> average_hash(x, 16), n_bits=256)
+    @test h16.n_bits == 256
+    @test crop_resistant_hash(img; hash_func=x -> average_hash(x, 16)).n_bits > 128
+end
+
 include("test_pdq_wavelet.jl")
 
 end
