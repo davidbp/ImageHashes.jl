@@ -157,6 +157,33 @@ end
     @test hamming_bitwise(h, marr_hildreth_hash(other)) > 200
 end
 
+@testset "Test Radial variance hash" begin
+    img = testimage("fabio_color_512.png")
+    other = testimage("mandrill")
+
+    m = radial_variance_mathash(img)
+    @test size(m) == (8, 8)
+    @test count(m) == 32                      # median threshold over 64 values
+    h = radial_variance_hash(img)
+    @test h isa UInt64
+    @test h == ImageHashes.reinterpret_bits_as_int(vec(m))
+    @test size(radial_variance_mathash(img; n_coefficients=88)) == (8, 11)
+    @test_throws ArgumentError radial_variance_mathash(img; n_coefficients=12)
+    @test_throws ArgumentError radial_variance_mathash(img; n_coefficients=96)
+
+    # A 90° rotation is an exact circular shift of the radial variance profile...
+    f = ImageHashes._radial_variance_features(img)
+    f90 = ImageHashes._radial_variance_features(rotr90(img))
+    @test isapprox(circshift(f, 90), f90; rtol=1e-3)
+    # ...so the hash does not change.
+    @test hamming_bitwise(h, radial_variance_hash(rotr90(img))) <= 2
+
+    rotated = map(c -> isnan(c.r) ? zero(c) : c, imrotate(img, deg2rad(20), axes(img)))
+    @test hamming_bitwise(h, radial_variance_hash(rotated)) <= 10
+    @test hamming_bitwise(h, radial_variance_hash(imresize(img, (200, 200)))) <= 8
+    @test hamming_bitwise(h, radial_variance_hash(other)) > 12
+end
+
 include("test_pdq_wavelet.jl")
 
 end
